@@ -47,6 +47,8 @@ jobs:
           # Stage data files + caches (NICHT index.html – das ist ein festes Design-Artefakt)
           git add data/radsport-de.json data/triathlon-de.json data/laufen-de.json data/swim-de.json data/meta.json
           git add data/geocache.json data/startort_cache.json 2>/dev/null || true
+          # Weitere Scraper-Caches: Triathlon (Ort/Datum) + GB (postcodes.io/Nominatim).
+          git add data/gb_geocache.json data/tri_location_cache.json data/tri_date_cache.json 2>/dev/null || true
 
           if git diff --cached --quiet; then
             echo "Nothing changed – no commit needed."
