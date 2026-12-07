@@ -8,7 +8,7 @@ on:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30     # Backstop: lieber schnell abbrechen als 6h hängen (rad-net-Rate-Limit)
+    timeout-minutes: 60     # Backstop gegen rad-net-Hänger. 30→60 (2026-12): der erste Lauf nach leerem/altem Geocache (2-Jahres-Scope inkl. 2027) braucht länger; mit persistiertem Cache (s.u.) bleiben Folgeläufe <30 Min. Bewusst nicht 360 – echte Hänger sollen früh abbrechen.
     permissions:
       contents: write       # Zum Pushen der data/*.json Dateien
 
@@ -37,6 +37,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/radsport-de.json data/radsport-gb.json data/triathlon-de.json data/laufen-de.json data/swim-de.json data/meta.json
+          # Geocaches mitcommitten → inkrementelles Geocoding über Läufe hinweg.
+          # Ohne das geocodiert jeder Lauf von Null (postcodes.io/Nominatim-Wartezeiten) → 30-Min-Timeout.
+          git add data/geocache.json data/startort_cache.json
           git add data/plz_map.json || true   # optional – nur falls generiert
           git diff --staged --quiet || git commit -m "chore: weekly data update $(date +%Y-%m-%d)"
           git push

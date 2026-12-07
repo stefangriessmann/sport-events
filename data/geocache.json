@@ -4574,5 +4574,193 @@
   "hagenburg": {
     "lat": 52.4317498,
     "lon": 9.3222223
+  },
+  "murr": {
+    "lat": 48.9613131,
+    "lon": 9.4616885
+  },
+  "würzburg": {
+    "lat": 49.7780356,
+    "lon": 9.9434769
+  },
+  "markt indersdorf": {
+    "lat": 48.3613754,
+    "lon": 11.3743191
+  },
+  "chemnitz": {
+    "lat": 50.8323531,
+    "lon": 12.918914
+  },
+  "elmshorn": {
+    "lat": 53.7532486,
+    "lon": 9.6524559
+  },
+  "godern": {
+    "lat": 53.6222,
+    "lon": 11.5404525
+  },
+  "schleiden": {
+    "lat": 50.5285919,
+    "lon": 6.4761556
+  },
+  "forchheim": {
+    "lat": 49.7122951,
+    "lon": 11.0664285
+  },
+  "mettmann": {
+    "lat": 51.2527778,
+    "lon": 6.9777778
+  },
+  "konstanz": {
+    "lat": 47.659216,
+    "lon": 9.1750718
+  },
+  "leinfelden-echterdingen": {
+    "lat": 48.6901796,
+    "lon": 9.1525725
+  },
+  "schifferstadt": {
+    "lat": 49.3865295,
+    "lon": 8.3713547
+  },
+  "aachen": {
+    "lat": 50.776351,
+    "lon": 6.083862
+  },
+  "steinheim an der murr": {
+    "lat": 48.9652015,
+    "lon": 9.2789021
+  },
+  "bad waldsee": {
+    "lat": 47.9209556,
+    "lon": 9.7542772
+  },
+  "heidenheim an der brenz": {
+    "lat": 48.6767637,
+    "lon": 10.152923
+  },
+  "alsdorf": {
+    "lat": 49.8885782,
+    "lon": 6.4643156
+  },
+  "taunusstein": {
+    "lat": 50.1390989,
+    "lon": 8.1503316
+  },
+  "drensteinfurt": {
+    "lat": 51.7972657,
+    "lon": 7.7418147
+  },
+  "bad schönborn": {
+    "lat": 49.210803,
+    "lon": 8.6548779
+  },
+  "langenselbold": {
+    "lat": 50.1780814,
+    "lon": 9.04333
+  },
+  "steinfurt": {
+    "lat": 52.1377509,
+    "lon": 7.3581404
+  },
+  "klempau": {
+    "lat": 53.7631877,
+    "lon": 10.6595591
+  },
+  "hollern-twielenfleth": {
+    "lat": 53.5970704,
+    "lon": 9.529815
+  },
+  "nittenau": {
+    "lat": 49.2055251,
+    "lon": 12.269115
+  },
+  "kallmünz": {
+    "lat": 49.1604299,
+    "lon": 11.9282788
+  },
+  "schenefeld": {
+    "lat": 54.0459896,
+    "lon": 9.4811676
+  },
+  "ingolstadt": {
+    "lat": 48.7630165,
+    "lon": 11.4250395
+  },
+  "moers": {
+    "lat": 51.451283,
+    "lon": 6.62843
+  },
+  "schweinfurt": {
+    "lat": 50.0451485,
+    "lon": 10.2340647
+  },
+  "merzig": {
+    "lat": 49.4427023,
+    "lon": 6.6374902
+  },
+  "rattelsdorf": {
+    "lat": 50.8135559,
+    "lon": 11.7730729
+  },
+  "niedenstein": {
+    "lat": 51.2152682,
+    "lon": 9.3061335
+  },
+  "lauingen": {
+    "lat": 48.5710836,
+    "lon": 10.4305438
+  },
+  "wallerfangen": {
+    "lat": 49.3277048,
+    "lon": 6.7183652
+  },
+  "chieming": {
+    "lat": 47.8942626,
+    "lon": 12.5381465
+  },
+  "recke (ortsteil steinbeck)": {
+    "lat": 52.3702697,
+    "lon": 7.7175072
+  },
+  "schleswig": {
+    "lat": 54.51851,
+    "lon": 9.5653284
+  },
+  "dranse": {
+    "lat": 53.201883,
+    "lon": 12.6214368
+  },
+  "würselen": {
+    "lat": 50.8178682,
+    "lon": 6.1341108
+  },
+  "eltmann": {
+    "lat": 49.9725016,
+    "lon": 10.6662064
+  },
+  "bad lauterberg im harz": {
+    "lat": 51.6313633,
+    "lon": 10.4706667
+  },
+  "stuttgart": {
+    "lat": 48.7784485,
+    "lon": 9.1800132
+  },
+  "langelsheim": {
+    "lat": 51.9356917,
+    "lon": 10.3296997
+  },
+  "gifhorn-wilsche": {
+    "lat": 52.5315849,
+    "lon": 10.4483104
+  },
+  "lüchow": {
+    "lat": 53.6893717,
+    "lon": 10.5322354
+  },
+  "stuhr-fahrenhorst": {
+    "lat": 52.949805,
+    "lon": 8.7245629
   }
 }
