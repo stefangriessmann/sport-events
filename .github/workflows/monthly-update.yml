@@ -14,7 +14,7 @@ on:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30      # Backstop gegen 6h-Hänger bei rad-net-Rate-Limit
+    timeout-minutes: 60      # Backstop gegen rad-net-Hänger; 30→60 (2026-12, analog weekly): erster Lauf mit leerem/altem Geocache braucht länger, Folgeläufe mit persistiertem Cache <30 Min. Bewusst nicht 360.
     permissions:
       contents: write        # needed for git push
 
@@ -46,7 +46,7 @@ jobs:
 
           # Stage data files + caches (NICHT index.html – das ist ein festes Design-Artefakt)
           git add data/radsport-de.json data/triathlon-de.json data/laufen-de.json data/swim-de.json data/meta.json
-          git add data/geocache.json 2>/dev/null || true
+          git add data/geocache.json data/startort_cache.json 2>/dev/null || true
 
           if git diff --cached --quiet; then
             echo "Nothing changed – no commit needed."
