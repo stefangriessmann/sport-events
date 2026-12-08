@@ -41,7 +41,39 @@ REQ_DELAY = 0.6         # Sekunden zwischen Requests (höflich)
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
 
-_GEO_CACHE: dict[str, dict] = {}
+# Persistenter Geocode-Cache (Postcode via postcodes.io + Ort-Fallback via Nominatim).
+# Nur erfolgreiche Treffer landen auf Platte → inkrementell über Läufe hinweg
+# (sonst geocodiert jeder CI-Lauf alle Postcodes neu → Laufzeit/Timeout). Fehlschläge
+# (None) bleiben nur im Lauf-Cache und werden im nächsten Lauf neu versucht.
+_GB_GEOCACHE_PATH = pathlib.Path("data") / "gb_geocache.json"
+_gb_cache: dict | None = None               # Platte: {"postcode": {...}, "place": {...}}
+_GEO_CACHE: dict[str, dict | None] = {}      # Lauf-Cache Postcode (inkl. None)
+_PLACE_CACHE: dict[str, dict | None] = {}    # Lauf-Cache Ort-Fallback (inkl. None)
+
+
+def _ensure_gb_cache_loaded() -> dict:
+    """Lädt den Platten-Cache einmalig und seedet die Lauf-Caches (nur Treffer)."""
+    global _gb_cache
+    if _gb_cache is None:
+        try:
+            _gb_cache = json.loads(_GB_GEOCACHE_PATH.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 – fehlende/kaputte Datei → leer starten
+            _gb_cache = {}
+        _gb_cache.setdefault("postcode", {})
+        _gb_cache.setdefault("place", {})
+        _GEO_CACHE.update(_gb_cache["postcode"])
+        _PLACE_CACHE.update(_gb_cache["place"])
+    return _gb_cache
+
+
+def _persist_gb(bucket: str, key: str, value: dict) -> None:
+    """Erfolgreichen Treffer in den Platten-Cache schreiben und speichern."""
+    cache = _ensure_gb_cache_loaded()
+    cache[bucket][key] = value
+    _GB_GEOCACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _GB_GEOCACHE_PATH.write_text(
+        json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 def _get(url: str) -> str | None:
@@ -61,6 +93,7 @@ def _get(url: str) -> str | None:
 def geocode_postcode(pc: str) -> dict | None:
     """postcodes.io – kostenlos, ohne Auth. Gibt lat/lon/region/country."""
     key = pc.replace(" ", "").upper()
+    _ensure_gb_cache_loaded()
     if key in _GEO_CACHE:
         return _GEO_CACHE[key]
     try:
@@ -75,14 +108,13 @@ def geocode_postcode(pc: str) -> dict | None:
                 "country": res.get("country"),
             }
             _GEO_CACHE[key] = out
+            if out.get("lat") is not None:
+                _persist_gb("postcode", key, out)
             return out
     except Exception as e:  # noqa: BLE001
         print(f"  GEO ERROR {pc}: {e}", file=sys.stderr)
     _GEO_CACHE[key] = None
     return None
-
-
-_PLACE_CACHE: dict = {}
 
 
 def geocode_place(ort: str) -> dict | None:
@@ -93,6 +125,7 @@ def geocode_place(ort: str) -> dict | None:
     key = (ort or "").strip().lower()
     if not key:
         return None
+    _ensure_gb_cache_loaded()
     if key in _PLACE_CACHE:
         return _PLACE_CACHE[key]
     try:
@@ -110,6 +143,7 @@ def geocode_place(ort: str) -> dict | None:
                 region = ad.get("county") or ad.get("state_district") or ad.get("state") or ""
                 out = {"lat": float(a["lat"]), "lon": float(a["lon"]), "region": region}
                 _PLACE_CACHE[key] = out
+                _persist_gb("place", key, out)
                 return out
     except Exception as e:  # noqa: BLE001
         print(f"  PLACE GEO ERROR {ort}: {e}", file=__import__("sys").stderr)
