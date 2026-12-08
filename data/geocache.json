@@ -4762,5 +4762,17 @@
   "stuhr-fahrenhorst": {
     "lat": 52.949805,
     "lon": 8.7245629
+  },
+  "klintum/leck": {
+    "lat": 54.7500227,
+    "lon": 8.9640342
+  },
+  "günzburg": {
+    "lat": 48.4689783,
+    "lon": 10.2745279
+  },
+  "goslar-hahnenklee": {
+    "lat": 51.8603466,
+    "lon": 10.3382412
   }
 }

@@ -1,0 +1,98 @@
+{
+  "postcode": {
+    "BS20JZ": {
+      "lat": 51.455355,
+      "lon": -2.575725,
+      "region": "South West",
+      "country": "England"
+    },
+    "NR148TS": {
+      "lat": 52.619173,
+      "lon": 1.324801,
+      "region": "East of England",
+      "country": "England"
+    },
+    "BS56NG": {
+      "lat": 51.468218,
+      "lon": -2.565492,
+      "region": "South West",
+      "country": "England"
+    },
+    "BS305JB": {
+      "lat": 51.459116,
+      "lon": -2.472355,
+      "region": "South West",
+      "country": "England"
+    },
+    "BS161QQ": {
+      "lat": 51.504209,
+      "lon": -2.531259,
+      "region": "South West",
+      "country": "England"
+    },
+    "SK121RB": {
+      "lat": 53.349043,
+      "lon": -2.116169,
+      "region": "North West",
+      "country": "England"
+    },
+    "BS140PF": {
+      "lat": 51.408804,
+      "lon": -2.559065,
+      "region": "South West",
+      "country": "England"
+    },
+    "BS419DP": {
+      "lat": 51.431302,
+      "lon": -2.665544,
+      "region": "South West",
+      "country": "England"
+    },
+    "BS50JW": {
+      "lat": 51.463293,
+      "lon": -2.568742,
+      "region": "South West",
+      "country": "England"
+    },
+    "KT112LU": {
+      "lat": 51.330999,
+      "lon": -0.412843,
+      "region": "South East",
+      "country": "England"
+    },
+    "NP165RF": {
+      "lat": 51.627481,
+      "lon": -2.676997,
+      "region": "Monmouthshire",
+      "country": "Wales"
+    },
+    "BS56HH": {
+      "lat": 51.466332,
+      "lon": -2.555579,
+      "region": "South West",
+      "country": "England"
+    }
+  },
+  "place": {
+    "bredbury": {
+      "lat": 53.4230377,
+      "lon": -2.1104918,
+      "region": "Greater Manchester"
+    },
+    "hope derbyshire": {
+      "lat": 53.3459832,
+      "lon": -1.7296279,
+      "region": "Derbyshire"
+    },
+    "cheadle, cheshire": {
+      "lat": 53.3733862,
+      "lon": -2.2065851,
+      "region": "Greater Manchester"
+    },
+    "poynton": {
+      "lat": 53.3492505,
+      "lon": -2.1174396,
+      "region": "Cheshire East"
+    }
+  }
+}
