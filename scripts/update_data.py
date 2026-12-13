@@ -7,7 +7,7 @@ Usage:
     python scripts/update_data.py [--year YYYY] [--dry-run]
 
 Outputs:
-    data/radsport-de.json   – Radsport events (rad-net + radsport-events.de)
+    data/radsport-de.json   – Radsport events (rad-net + radsport-events.de + Audax-Brevets)
     data/triathlon-de.json  – Triathlon events (triathlondeutschland.de)
     data/laufen-de.json     – Laufen events (laufen.run + mammutmarsch)
     data/swim-de.json       – Schwimmen events (manually curated)
@@ -28,7 +28,7 @@ from datetime import date
 # Each entry: (module_path_or_list, output_filename, sport_key)
 # module_path may be a string or list – multiple scrapers are merged + deduped.
 SOURCES = [
-    (["scrapers.de_radnet", "scrapers.de_radsport_events"], "radsport-de.json", "rad"),
+    (["scrapers.de_radnet", "scrapers.de_radsport_events", "scrapers.de_audax"], "radsport-de.json", "rad"),
     ("scrapers.de_triathlonde",                             "triathlon-de.json", "tri"),
     (["scrapers.de_laufen", "scrapers.de_mammutmarsch"],    "laufen-de.json",   "lauf"),
     (["scrapers.gb_cyclinguk", "scrapers.gb_sportive"],     "radsport-gb.json", "rad_gb"),
@@ -112,6 +112,77 @@ def dedup_fuzzy(events: list) -> list:
     if removed:
         print(f"  fuzzy-dedup: {removed} quellenuebergreifende Near-Duplicate entfernt")
     return out
+
+
+AUDAX_SERIE = "Audax/ARA"   # Markierung der Events aus scrapers/de_audax.py
+
+
+def _haversine_km(a: dict, b: dict) -> float:
+    import math
+    p1, p2 = math.radians(a["lat"]), math.radians(b["lat"])
+    dp, dl = p2 - p1, math.radians(b["lon"] - a["lon"])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
+def _event_distances(ev: dict) -> list:
+    """Distanzen (km) eines Events aus km/strecken (Fallback: titel)."""
+    import re as _re
+    out = []
+    if isinstance(ev.get("km"), (int, float)):
+        out.append(float(ev["km"]))
+    for field in ("strecken", "titel"):
+        txt = _re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", str(ev.get(field) or ""))  # "1.200" → "1200"
+        txt = _re.sub(r"[\d\s/.,+–-]+\s*hm\b", " ", txt, flags=_re.I)       # Höhenmeter ignorieren
+        out += [float(n) for n in _re.findall(r"\d+", txt) if 50 <= int(n) <= 2000]
+        if out:
+            break
+    return out
+
+
+def dedup_brevets(events: list, radius_km: float = 75.0) -> list:
+    """Audax-Brevets verwerfen, die eine andere DE-Quelle schon fuehrt.
+
+    rad-net / radsport-events listen viele ARA-Brevets bereits (eigene Titel/URLs,
+    daher greift dedup() nicht). Gleiches Datum + gleiche Distanzklasse
+    (Nominal -5 %/+15 %) + Start im Umkreis + art "Brevet" ⇒ dasselbe Event.
+    Die Fremdquelle gewinnt (konkreter Startort, PLZ, Detail-/Anmelde-URL,
+    Eventname); Audax fuellt nur die Luecken (z. B. Berlin).
+    Zuordnung 1:1, naechstgelegenes Paar zuerst: so verdraengen sich zwei
+    benachbarte Regionen am selben Tag (Rheinland/Ruhrgebiet) nicht gegenseitig.
+    """
+    audax = [e for e in events if e.get("serie") == AUDAX_SERIE
+             and e.get("lat") is not None and isinstance(e.get("km"), (int, float))]
+    others = [e for e in events if e.get("serie") != AUDAX_SERIE
+              and e.get("art") == "Brevet" and e.get("lat") is not None and e.get("lon") is not None]
+    if not audax or not others:
+        return events
+
+    by_date: dict = {}
+    for a in audax:
+        by_date.setdefault(a.get("date_iso"), []).append(a)
+
+    pairs = []
+    for o in others:
+        dists = _event_distances(o)
+        for a in by_date.get(o.get("date_iso"), []):
+            nominal = float(a["km"])
+            if not any(0.95 * nominal <= d <= 1.15 * nominal for d in dists):
+                continue
+            gap = _haversine_km(a, o)
+            if gap <= radius_km:
+                pairs.append((gap, id(o), id(a)))
+
+    used_o, dropped = set(), set()
+    for gap, oid, aid in sorted(pairs):
+        if oid in used_o or aid in dropped:
+            continue
+        used_o.add(oid)
+        dropped.add(aid)
+
+    if dropped:
+        print(f"  brevet-dedup: {len(dropped)} Audax-Brevet(s) bereits aus anderer Quelle vorhanden → verworfen")
+    return [e for e in events if id(e) not in dropped]
 
 
 # ── Main ───────────────────────────────────────────────────────────────────────
@@ -276,6 +347,12 @@ def main():
             guard_base = len(existing_future)
         else:
             guard_base = len(existing)
+
+        # Audax-Brevets, die rad-net/radsport-events schon fuehren, verwerfen.
+        # Bewusst NACH dem existing_future-Merge: so kommt ein Duplikat auch dann
+        # nicht zurueck, wenn eine Quelle einen Termin mal einen Lauf nicht liefert.
+        if filename == "radsport-de.json":
+            events = dedup_brevets(events)
 
         # Datenqualität (zentral, alle Quellen): Events ohne Koordinaten oder
         # ohne Ort verwerfen. Ein ortsbasierter Guide (Umkreisfilter, Karte)
