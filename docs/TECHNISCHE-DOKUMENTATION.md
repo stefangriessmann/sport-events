@@ -83,6 +83,7 @@ sport-events/
 │   └── scrapers/                  # Ein Scraper pro Quelle, jeweils fetch(year) -> list[dict]
 │       ├── de_radnet.py           # rad-net.de
 │       ├── de_radsport_events.py  # radsport-events.de
+│       ├── de_audax.py            # audax-randonneure.de – deutsche Brevets (ARA)
 │       ├── de_triathlonde.py      # triathlondeutschland.de
 │       ├── de_laufen.py           # laufen.run
 │       ├── de_mammutmarsch.py     # Mammutmärsche (art: "Marsch")
@@ -213,7 +214,7 @@ git checkout main && git merge --ff-only staging && git push origin main
 
 | Zieldatei | Scraper | Sportart |
 |-----------|---------|----------|
-| `radsport-de.json` | `de_radnet` + `de_radsport_events` | rad |
+| `radsport-de.json` | `de_radnet` + `de_radsport_events` + `de_audax` | rad |
 | `triathlon-de.json` | `de_triathlonde` | tri |
 | `laufen-de.json` | `de_laufen` + `de_mammutmarsch` | lauf |
 | `swim-de.json` | — (manuell gepflegt) | swim |
@@ -222,7 +223,7 @@ git checkout main && git merge --ff-only staging && git push origin main
 
 1. **Scrapen** – je Quelle die Scraper laufen lassen und Treffer einsammeln (`dedup` entfernt Duplikate).
 2. **Freigaben einmischen** – Einträge aus `data/approved_events.json` werden je nach Sportart der passenden Datei hinzugefügt (inkl. Geocoding fehlender Koordinaten).
-3. **Schwellenwert-Schutz und Ausgabe** – pro Datei greift ein `MIN_EVENTS`-Guard (`radsport-de.json` 50, `triathlon-de.json` 20, `laufen-de.json` 20, `swim-de.json` 0). Liefert ein Scraper weniger als das Minimum, bleibt die bestehende Datei erhalten. Das fängt etwa ein rad-net-Rate-Limiting ab, das gelegentlich 0 Events zurückgibt.
+3. **Schwellenwert-Schutz und Ausgabe** – für `radsport-de.json` entfernt zuerst `dedup_brevets` Audax-Brevets, die rad-net/radsport-events schon führen (gleiches Datum, gleiche Distanzklasse, Start ≤ 75 km, 1:1-Zuordnung; die reichere Fremdquelle gewinnt). Danach greift pro Datei ein `MIN_EVENTS`-Guard (`radsport-de.json` 50, `triathlon-de.json` 20, `laufen-de.json` 20, `swim-de.json` 0). Liefert ein Scraper weniger als das Minimum, bleibt die bestehende Datei erhalten. Das fängt etwa ein rad-net-Rate-Limiting ab, das gelegentlich 0 Events zurückgibt.
 4. **Schwimmen aufräumen** – aus `swim-de.json` werden vergangene Events entfernt.
 5. **`meta.json` schreiben** – Stand-Datum und Eventzahlen pro Sportart.
 
@@ -242,6 +243,7 @@ Erzeugt `data/plz_map.json` (`PLZ → [lat, lon]`, ~8200 Einträge). Bezugsquell
 
 - **`de_radnet`**: Rate-Limiting bei schnellen Folgeaufrufen, kann 0 Events liefern → `MIN_EVENTS`-Guard.
 - **`de_radsport_events`**: filtert virtuelle Zwift-Events (`virtuell` im Ort).
+- **`de_audax`**: parst die Matrixtabelle auf `audax-randonneure.de/termine/{jahr}` (Region × Distanz, Daten teils ohne Trenner verkettet). Ein Event je Region × Distanz × Datum, `art: "Brevet"`, `serie: "Audax/ARA"`, Koordinaten grob je Region (Club-Startort). Nur die laufende Saisonseite ist öffentlich: Vorjahre liefern 403, künftige Jahre vor Anlage 404 – beides wird ruhig übersprungen. Einträge mit explizitem Vorjahr (`19.12.26`) bleiben erhalten. Die Event-URL trägt einen eindeutigen Anker (`#brevet-200km-2027-03-06`), sonst würde die URL-Dedup alle Brevets einer Region zusammenfassen. Rund die Hälfte der Termine führt rad-net schon → `dedup_brevets` (Phase 3).
 - **`de_triathlonde`**: braucht Detailseiten-Scraping für Koordinaten.
 - **`de_mammutmarsch`**: liefert `art: "Marsch"` – im Frontend über die dynamische `TYPE_SPORT`-Zuordnung als Laufen geführt.
 - **Geocoding** (`_geocode.py`): PLZ → `geocache.json` → Nominatim → Ort → Nominatim → Landesverband-Zentroid als letzter Fallback.
