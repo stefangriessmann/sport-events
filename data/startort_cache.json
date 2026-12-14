@@ -506,5 +506,17 @@
   "https://breitensport.rad-net.de/breitensportkalender/termine/2027/wwbt-2027-5.-lauf-rsv-unna-1968;99759172.html": {
     "ort": "Unna",
     "plz": "59425"
+  },
+  "https://breitensport.rad-net.de/breitensportkalender/termine/2027/eisbein-2.0-gravelride;99758790.html": {
+    "ort": "Oldenburg Sportanlage",
+    "plz": "26125"
+  },
+  "https://breitensport.rad-net.de/breitensportkalender/termine/2027/brieselang;99759116.html": {
+    "ort": "Hennigsdorf Parkplatz am Friedhof",
+    "plz": "16761"
+  },
+  "https://breitensport.rad-net.de/breitensportkalender/termine/2027/wwbt-2027-6.-lauf-rsv-hansa-soest;99759173.html": {
+    "ort": "Soest Schulzentrum",
+    "plz": "59494"
   }
 }

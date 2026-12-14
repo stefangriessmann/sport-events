@@ -71,6 +71,12 @@
       "lon": -2.555579,
       "region": "South West",
       "country": "England"
+    },
+    "IP327BH": {
+      "lat": 52.248201,
+      "lon": 0.727822,
+      "region": "East of England",
+      "country": "England"
     }
   },
   "place": {
